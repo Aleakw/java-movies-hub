@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class MoviesHandler extends BaseHttpHandler {
+    private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MIN_YEAR = 1888;
+
     private final MoviesStore store;
 
     public MoviesHandler(MoviesStore store) {
@@ -152,14 +155,13 @@ public class MoviesHandler extends BaseHttpHandler {
         String title = movie.getTitle();
         if (title == null || title.isBlank()) {
             details.add("название не должно быть пустым");
-        } else if (title.length() > 100) {
-            details.add("название не должно быть длиннее 100 символов");
+        } else if (title.length() > MAX_TITLE_LENGTH) {
+            details.add("название не должно быть длиннее " + MAX_TITLE_LENGTH + " символов");
         }
 
-        int minYear = 1888;
         int maxYear = Year.now().getValue() + 1;
-        if (movie.getYear() < minYear || movie.getYear() > maxYear) {
-            details.add("год должен быть между " + minYear + " и " + maxYear);
+        if (movie.getYear() < MIN_YEAR || movie.getYear() > maxYear) {
+            details.add("год должен быть между " + MIN_YEAR + " и " + maxYear);
         }
 
         return details;
@@ -179,11 +181,7 @@ public class MoviesHandler extends BaseHttpHandler {
         for (String part : parts) {
             String[] keyAndValue = part.split("=", 2);
             if (keyAndValue.length == 2 && "year".equals(keyAndValue[0])) {
-                try {
-                    return Integer.parseInt(keyAndValue[1]);
-                } catch (NumberFormatException e) {
-                    return null;
-                }
+                return parseId(keyAndValue[1]);
             }
         }
 

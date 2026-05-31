@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
@@ -16,9 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MoviesApiTest {
     private static final String BASE = "http://localhost:8080";
@@ -53,6 +52,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть пустой JSON-массив")
     void getMovies_whenEmpty_returnsEmptyArray() throws Exception {
         HttpResponse<String> resp = sendGet("/movies");
 
@@ -62,6 +62,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Добавить фильм с корректными данными")
     void postMovies_whenValidData_addsMovie() throws Exception {
         HttpResponse<String> resp = sendPost("/movies", "{\"title\":\"Интерстеллар\",\"year\":2014}");
 
@@ -75,6 +76,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть список фильмов после добавления фильма")
     void getMovies_whenMovieAdded_returnsMovieList() throws Exception {
         sendPost("/movies", "{\"title\":\"Матрица\",\"year\":1999}");
 
@@ -87,6 +89,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть фильм по ID")
     void getMovieById_whenExists_returnsMovie() throws Exception {
         sendPost("/movies", "{\"title\":\"Начало\",\"year\":2010}");
 
@@ -99,6 +102,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Удалить фильм по ID")
     void deleteMovie_whenExists_deletesMovie() throws Exception {
         sendPost("/movies", "{\"title\":\"Аватар\",\"year\":2009}");
 
@@ -114,6 +118,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть фильмы только указанного года")
     void getMoviesByYear_returnsOnlyMoviesWithThisYear() throws Exception {
         sendPost("/movies", "{\"title\":\"Фильм 1\",\"year\":2020}");
         sendPost("/movies", "{\"title\":\"Фильм 2\",\"year\":2021}");
@@ -127,6 +132,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 422 при пустом названии фильма")
     void postMovies_whenEmptyTitle_returns422() throws Exception {
         HttpResponse<String> resp = sendPost("/movies", "{\"title\":\"\",\"year\":2020}");
 
@@ -136,6 +142,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 415 при неправильном Content-Type")
     void postMovies_whenWrongContentType_returns415() throws Exception {
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(BASE + "/movies"))
@@ -149,6 +156,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 400 при некорректном ID")
     void getMovieById_whenIdIsNotNumber_returns400() throws Exception {
         HttpResponse<String> resp = sendGet("/movies/abc");
 
@@ -157,6 +165,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 404, если фильм не найден")
     void getMovieById_whenNotFound_returns404() throws Exception {
         HttpResponse<String> resp = sendGet("/movies/999");
 
@@ -165,6 +174,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 400 при некорректном параметре year")
     void getMoviesByYear_whenYearIsNotNumber_returns400() throws Exception {
         HttpResponse<String> resp = sendGet("/movies?year=abc");
 
@@ -173,6 +183,7 @@ public class MoviesApiTest {
     }
 
     @Test
+    @DisplayName("Вернуть 405 для неподдерживаемого метода")
     void unsupportedMethod_returns405() throws Exception {
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(BASE + "/movies"))
